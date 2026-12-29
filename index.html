@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Blue World</title>
+<meta name="claude:search" content="Blue World is a German side-scrolling jump and fight game with 200 levels in twenty worlds. The hero Lars runs, jumps, collects coins, buys weapons, clothes and mounts in a shop and frees the Blue Blys, round blue rabbits. In part one he faces the fire monster Flamm Grudo, in part two caves, temples and castles full of traps and the demon king Zornak. Bright blue cartoon look. A platformer, jump and run or arcade adventure for keyboard and touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1746c4">
+<meta name="apple-mobile-web-app-title" content="Blue World">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-screen="title">
+<div id="stage">
+	<canvas id="scene" tabindex="0" role="img" aria-label="Spielfeld von Blue World"></canvas>
+
+	<div id="hud" hidden>
+		<div id="hearts" role="img"></div>
+		<div class="purse"><span class="coin"></span><b id="hudCoins">0</b></div>
+		<span id="hudLevel"></span>
+		<button id="btnPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+		<div id="bossbar" hidden><span id="bossName"></span><div><i id="bossHp"></i></div></div>
+		<div class="tools">
+			<button id="swap" class="round"><canvas id="swapPic" width="88" height="88" aria-hidden="true"></canvas><kbd>Q</kbd></button>
+			<button id="btnPot" class="round" aria-label="Blautrank trinken"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 3h6v5l4.5 9a3 3 0 0 1-2.7 4H7.2a3 3 0 0 1-2.7-4L9 8z" fill="#fff" stroke="#0b1b52" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 14h9.4l1.5 3.3a1.5 1.5 0 0 1-1.4 2.2H7.2a1.5 1.5 0 0 1-1.4-2.2z" fill="#1d7bff"/></svg><b id="potN">0</b><kbd>E</kbd></button>
+		</div>
+		<p id="banner" role="status"></p>
+		<p id="hint" hidden></p>
+		<div id="pause" class="card" role="dialog" aria-labelledby="pauseT" hidden>
+			<h2 id="pauseT">Pause</h2>
+			<button id="resume" class="main">Weiterspielen</button>
+			<button id="restart">Level neu starten</button>
+			<button data-go="map">Weltkarte</button>
+			<button data-go="title">Hauptmenü</button>
+			<button class="mute">Ton ist an</button>
+		</div>
+	</div>
+
+	<main>
+		<section id="title">
+			<div class="lead">
+				<h1>Blue World</h1>
+				<p id="story">Das große Feuermonster Flamm Grudo will die Welt der Blue Blys erobern. Lars, der Kämpfer, stellt sich ihm entgegen. Vorher muss er aber die Level und Kämpfe bestehen.</p>
+				<p id="progress" hidden></p>
+			</div>
+			<nav>
+				<button id="go" class="main" data-first>Spiel starten</button>
+				<div>
+					<button data-go="map">Weltkarte</button>
+					<button data-go="shop">Laden</button>
+					<button data-go="saves">Spielstand</button>
+					<button data-go="help">Hilfe und Ton</button>
+				</div>
+			</nav>
+			<claude-share></claude-share>
+		</section>
+
+		<section id="help" hidden>
+			<div class="card">
+				<h2>Hilfe und Ton</h2>
+				<p>Am Ende jedes Levels bewacht ein Monster einen Käfig. Besiege es und befreie den Blue Bly. Ab Level 101 gibt es Blasen mit Power-ups, Truhen, Kleidung und Reittiere.</p>
+				<dl class="fingers">
+					<dt>Laufen</dt><dd>Pfeile links unten</dd>
+					<dt>Schlagen</dt><dd>rote Taste, halten geht auch</dd>
+					<dt>Springen</dt><dd>gelbe Taste</dd>
+					<dt>Waffe, Trank</dt><dd>runde Knöpfe</dd>
+				</dl>
+				<dl class="keys">
+					<dt>Laufen</dt><dd><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd></dd>
+					<dt>Springen</dt><dd><kbd>Leertaste</kbd>, <kbd>↑</kbd> oder <kbd>W</kbd></dd>
+					<dt>Schlagen</dt><dd><kbd>X</kbd> oder <kbd>J</kbd>, halten geht auch</dd>
+					<dt>Herunter</dt><dd><kbd>↓</kbd> auf einer Plattform</dd>
+					<dt>Blautrank</dt><dd><kbd>E</kbd></dd>
+					<dt>Waffe wechseln</dt><dd><kbd>Q</kbd></dd>
+					<dt>Pause</dt><dd><kbd>P</kbd> oder <kbd>Esc</kbd></dd>
+				</dl>
+				<div class="pair"><button class="mute">Ton ist an</button><button id="soundTest">Ton testen</button></div>
+				<div id="testBox" class="sub" hidden>
+					<p id="testText" role="status"></p>
+					<button id="testYes">Ja, ich höre sie</button>
+					<button id="testNo">Nein</button>
+				</div>
+				<button data-go="title" class="main" data-first>Zurück</button>
+			</div>
+		</section>
+
+		<section id="saves" class="page" hidden>
+			<header class="bar">
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Spielstand</h2>
+			</header>
+			<div class="cols">
+				<div>
+					<h3>Dein Code</h3>
+					<p id="saveNow"></p>
+					<div id="codeOut" role="img"></div>
+					<button id="codeCopy" class="main" data-first>Code kopieren</button>
+					<p id="codeMsg" role="status"></p>
+					<p id="savePlace"></p>
+				</div>
+				<div>
+					<h3><label for="codeIn">Code laden</label></h3>
+					<form id="loadForm">
+						<input id="codeIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Code eintippen">
+						<button id="codeLoad">Code prüfen</button>
+					</form>
+					<p id="loadMsg" role="status"></p>
+					<div id="loadAsk" class="sub" hidden>
+						<p id="loadText"></p>
+						<button id="loadYes" class="main"></button>
+						<button id="loadNo">Abbrechen</button>
+					</div>
+					<div id="oldBox" class="sub" hidden>
+						<p><b>Vorheriger Spielstand</b><br><span id="oldText"></span></p>
+						<button id="oldLoad">Zurückholen</button>
+					</div>
+					<button id="wipe" class="quiet">Spielstand löschen</button>
+					<div id="wipeAsk" class="sub" hidden>
+						<p>Lars fängt wieder bei Level 1 an, ohne Münzen und Waffen.</p>
+						<button id="wipeNo">Behalten</button>
+						<button id="wipeYes" class="main">Ja, löschen</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="map" class="page" hidden>
+			<header class="bar">
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Weltkarte</h2>
+				<div class="purse"><span class="coin"></span><b>0</b></div>
+				<button data-go="shop" class="main">Laden</button>
+			</header>
+			<p id="starSum"></p>
+			<div id="worlds"></div>
+		</section>
+
+		<section id="shop" class="page" hidden>
+			<header class="bar">
+				<button data-go="title" class="round" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				<h2>Laden</h2>
+				<div class="purse"><span class="coin"></span><b>0</b></div>
+				<button data-go="map" class="main" data-first>Karte</button>
+			</header>
+			<ul id="extras"></ul>
+			<h2 class="two">Waffen</h2>
+			<ul id="weapons" class="goods"></ul>
+			<h2 class="two" hidden>Kleidung</h2>
+			<ul id="clothes" class="goods two" hidden></ul>
+			<h2 class="two" hidden>Reittiere</h2>
+			<ul id="mounts" class="goods two" hidden></ul>
+		</section>
+
+		<section id="world" hidden>
+			<div class="card">
+				<canvas id="worldPic" width="440" height="300" aria-hidden="true" hidden></canvas>
+				<h2 id="worldName"></h2>
+				<p id="worldText"></p>
+				<button id="start" class="main" data-first>Los geht's</button>
+			</div>
+		</section>
+
+		<section id="result" hidden>
+			<div class="card">
+				<h2 id="resTitle"></h2>
+				<div id="resStars"></div>
+				<p id="resText"></p>
+				<ul id="resList"></ul>
+				<p id="resCoins"></p>
+				<button id="next" class="main" data-first></button>
+				<button id="resSave" data-go="saves">Spielstand sichern</button>
+				<button id="resShop" data-go="shop"></button>
+				<div class="pair"><button id="again">Nochmal</button><button data-go="map">Weltkarte</button></div>
+			</div>
+		</section>
+
+		<section id="end" hidden>
+			<div class="lead">
+				<h1 id="endTitle">Die Welt ist wieder blau</h1>
+				<p id="endText"></p>
+			</div>
+			<nav><button id="endGo" class="main" data-first>Weltkarte</button><div><button data-go="title">Zum Start</button></div></nav>
+		</section>
+	</main>
+</div>
+
+<div id="touch" aria-label="Steuerung">
+	<div id="pad" role="group" aria-label="Laufen"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8z"/></svg></span></div>
+	<button id="btnAtk">Schlag</button>
+	<button id="btnJump">Sprung</button>
+</div>
+
+<script src="welt.js"></script>
+<script src="welt2.js"></script>
+<script src="figuren.js"></script>
+<script src="figuren2.js"></script>
+<script src="musik.js"></script>
+<script src="musik2.js"></script>
+<script src="ton.js"></script>
+<script src="regeln2.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
